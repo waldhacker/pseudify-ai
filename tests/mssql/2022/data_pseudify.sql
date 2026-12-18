@@ -71,8 +71,6 @@ INSERT INTO [wh_log] ([id], [log_type], [log_data], [log_data_plaintext], [log_m
 INSERT INTO [wh_log] ([id], [log_type], [log_data], [log_data_plaintext], [log_message], [ip]) VALUES(6, N'', NULL, NULL, N'', N'');
 GO
 
-EXIT
-
 IF OBJECT_ID('wh_unique_email_issue', 'U') IS NOT NULL DROP TABLE wh_unique_email_issue;
 
 CREATE TABLE wh_unique_email_issue (
@@ -87,3 +85,4 @@ INSERT INTO wh_unique_email_issue (id, email) VALUES(2, 'bob.two@example.com');
 INSERT INTO wh_unique_email_issue (id, email) VALUES(3, 'carol.three@example.com');
 INSERT INTO wh_unique_email_issue (id, email) VALUES(4, 'dave.four@example.com');
 SET IDENTITY_INSERT wh_unique_email_issue OFF;
+GO

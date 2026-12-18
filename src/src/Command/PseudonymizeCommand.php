@@ -134,6 +134,11 @@ class PseudonymizeCommand extends Command
             $progressBar?->setMessage('');
 
             if ($input->getOption('parallel')) {
+                $platformClass = $this->connectionManager->getConnection()->getDatabasePlatform()::class;
+                if (str_contains(strtolower($platformClass), 'sqlite')) {
+                    throw new InvalidArgumentException('Parallel execution is not supported on SQLite.', 1766092800);
+                }
+
                 /** @var array<int, string>|string|null $concurrency */
                 $concurrency = $input->getOption('concurrency');
                 $concurrency = is_array($concurrency) ? (int) $concurrency[0] : (int) $concurrency;

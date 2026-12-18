@@ -11,6 +11,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Dotenv\Dotenv;
+use Waldhacker\Pseudify\Core\Command\InvalidArgumentException;
 use Waldhacker\Pseudify\Core\Kernel;
 
 /**
@@ -114,6 +115,7 @@ class UniqueEmailPseudonymizeCommandTest extends KernelTestCase
 
         $kernel = self::bootKernel(['environment' => 'test']);
         $connection = self::getContainer()->get(Connection::class);
+        $isSqlite = str_contains((string) ($connection->getParams()['driver'] ?? ''), 'sqlite');
 
         try {
             $this->assertIssueTableReady($connection);
@@ -129,6 +131,22 @@ class UniqueEmailPseudonymizeCommandTest extends KernelTestCase
             // Drop the parent connection so we do not keep a REPEATABLE READ
             // snapshot across worker commits (subprocess updates).
             $connection->close();
+
+            // File-backed SQLite cannot safely run parallel writers; the product
+            // refuses --parallel and sequential unique coverage remains above.
+            if ($isSqlite) {
+                $this->expectException(InvalidArgumentException::class);
+                $this->expectExceptionMessage('Parallel execution is not supported on SQLite.');
+                $this->expectExceptionCode(1766092800);
+                $commandTester->execute([
+                    'profile' => 'unique_email_collision_on',
+                    '--parallel' => true,
+                    '--concurrency' => '2',
+                    '--items-per-process' => '1',
+                ], ['decorated' => false]);
+
+                return;
+            }
 
             $exitCode = $commandTester->execute([
                 'profile' => 'unique_email_collision_on',
@@ -164,7 +182,12 @@ class UniqueEmailPseudonymizeCommandTest extends KernelTestCase
             );
             $this->assertCacheRootsEmpty();
         } finally {
-            $this->resetIssueEmails($connection);
+            try {
+                $connection = self::getContainer()->get(Connection::class);
+                $this->resetIssueEmails($connection);
+            } catch (\Throwable) {
+                // Ignore cleanup after early refusal (e.g. SQLite parallel ban).
+            }
             StaticDriver::setKeepStaticConnections(true);
         }
     }

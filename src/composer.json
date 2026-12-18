@@ -95,9 +95,14 @@
             "symfony/flex": true,
             "symfony/runtime": true
         },
+        "audit": {
+            "ignore": [
+                "PKSA-vsw1-c3px-5pp8"
+            ]
+        },
         "bin-dir": "bin",
         "platform": {
-            "php": "8.3.36"
+            "php": "8.3.38"
         },
         "sort-packages": true
     },

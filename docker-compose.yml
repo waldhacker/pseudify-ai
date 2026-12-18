@@ -11,7 +11,7 @@
 services:
   pseudify:
     container_name: pseudify
-    image: 'ghcr.io/waldhacker/pseudify-ai:2.0'
+    image: 'ghcr.io/waldhacker/pseudify-ai:2.1'
     entrypoint: entrypoint_gui
     ports:
       - '9669:80'

@@ -23,6 +23,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Process\Process;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Waldhacker\Pseudify\Core\Database\ConnectionManager;
+use Waldhacker\Pseudify\Core\Gui\PseudonymizeProcessOptions;
 
 /**
  * @internal
@@ -39,6 +41,7 @@ class PseudonymizeController extends AbstractController
         protected ParameterBagInterface $params,
         private TranslatorInterface $translator,
         private readonly Filesystem $filesystem,
+        private readonly ConnectionManager $connectionManager,
         private string $logDirectory,
         private string $appHome,
     ) {
@@ -154,11 +157,16 @@ class PseudonymizeController extends AbstractController
         $stdOut = '';
         try {
             $this->filesystem->remove($this->pseudonymizeLogFile);
+            $connectionName = $this->getAppContext()['activeConnectionName'];
+            $this->connectionManager->setConnectionName($connectionName);
+            $platformClass = $this->connectionManager->getConnection()->getDatabasePlatform()::class;
+            $cliSuffix = PseudonymizeProcessOptions::cliSuffix($platformClass);
             $process = Process::fromShellCommandline(
                 command: sprintf(
-                    'bin/pseudify pseudify:pseudonymize %s --connection %s -v --parallel --concurrency 100',
+                    'bin/pseudify pseudify:pseudonymize %s --connection %s %s',
                     escapeshellarg($activeProfile->getIdentifier()),
-                    escapeshellarg($this->getAppContext()['activeConnectionName'])
+                    escapeshellarg($connectionName),
+                    $cliSuffix
                 ),
                 cwd: $this->appHome,
                 timeout: null

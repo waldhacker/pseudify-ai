@@ -77,7 +77,7 @@ INSERT INTO `wh_log` (`id`, `log_type`, `log_data`, `log_data_plaintext`, `log_m
 
 CREATE TABLE `wh_unique_email_issue` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `email` VARCHAR(255) NOT NULL,
+  `email` VARCHAR(191) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `wh_unique_email_issue_email_unique` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

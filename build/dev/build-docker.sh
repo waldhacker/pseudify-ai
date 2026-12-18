@@ -25,7 +25,7 @@ function prepare
 function build
 {
     # https://github.com/docker-library/docs/blob/master/php/README.md#supported-tags-and-respective-dockerfile-links
-    local PHP_VERSION=8.3.36
+    local PHP_VERSION=8.3.38
     # https://learn.microsoft.com/de-de/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server?view=sql-server-ver15
     local MSODBC_SQL_APK_URI=https://download.microsoft.com/download/7/6/d/76de322a-d860-4894-9945-f0cc5d6a45f8/msodbcsql18_18.4.1.1-1_amd64.apk
     local MSSQL_TOOLS_APK_URI=https://download.microsoft.com/download/7/6/d/76de322a-d860-4894-9945-f0cc5d6a45f8/mssql-tools18_18.4.1.1-1_amd64.apk
@@ -68,7 +68,7 @@ function build
         --build-arg MSSQL_TOOLS_SIG_URI=$MSSQL_TOOLS_SIG_URI \
         --build-arg BUILD_TAG=$BUILD_TAG \
         -t ${_IMAGE_NAMESPACE}:$BUILD_TAG \
-        -t ${_IMAGE_NAMESPACE}:2.0 \
+        -t ${_IMAGE_NAMESPACE}:2.1 \
         -t ${_IMAGE_NAMESPACE}:latest \
         --file "$_ROOT_DIRECTORY/build/Dockerfile" \
         "$_ROOT_DIRECTORY/.build/docker/context"
